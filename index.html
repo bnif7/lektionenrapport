@@ -103,7 +103,7 @@
     /* Hauptblatt im A4-Hochformat, volle Höhe ausnutzend */
     .sheet {
       width: 210mm;
-      height: 297mm;
+      min-height: 297mm;
       margin: 0 auto;
       background: var(--bg-card);
       padding: 20mm 20mm 20mm 25mm;
@@ -547,15 +547,165 @@
       height: 22px;
     }
 
-    /* Striktes 1-Seite-A4-Druck- und PDF-Layout mit exakten Seitenrändern und ohne Fusszeile */
+    .field-error {
+      display: block;
+      color: #9b1c1c;
+      font-size: 0.85em;
+    }
+
+    .field-error:empty,
+    .schedule-scroll-hint {
+      display: none;
+    }
+
+    @media screen and (max-width: 830px) {
+      body { padding: 12px; }
+      .toolbar-actions { flex-wrap: wrap; }
+      .sheet {
+        width: 100%;
+        min-height: 0;
+        padding: clamp(12px, 3vw, 24px);
+      }
+      .schedule-scroll {
+        overflow-x: auto;
+        scroll-padding-left: 140px;
+      }
+      .schedule-scroll-hint {
+        display: block;
+        margin: 0 0 6px;
+        color: var(--text-muted);
+      }
+      table.grid-table {
+        min-width: 1030px;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+      table.grid-table thead th:first-child,
+      table.grid-table tbody td.time-col {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+      }
+      select.lesson-select {
+        min-height: 44px;
+        padding-inline: 4px 14px;
+        font-size: 12px;
+        appearance: auto;
+        -webkit-appearance: menulist;
+      }
+    }
+
+    @media screen and (max-width: 600px) {
+      .report-header { flex-wrap: wrap; gap: 10px; }
+      .school-logo { height: 42px; }
+      .meta-table, .meta-table tbody, .meta-table tr,
+      .meta-table td { display: block; }
+      .meta-table td.meta-label { width: auto; }
+      .meta-table tr { margin-bottom: 8px; }
+      .toolbar button, .section-header button { min-height: 44px; }
+      .section-header { flex-wrap: wrap; gap: 6px; }
+      .totals-table, .meetings-total-table { width: 100%; }
+      .meetings-table, .meetings-table tbody,
+      .meetings-table tr, .meetings-table td { display: block; }
+      .meetings-table thead { display: none; }
+      .meetings-table tr { margin-bottom: 10px; }
+      .meetings-table td.col-date, .meetings-table td.col-duration { width: auto; }
+      .meetings-table td + td { border-top: 0; }
+      .meetings-table td::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--text-muted);
+        text-align: left;
+      }
+      .meetings-table input, .meta-input, .sig-date-input,
+      .date-pickers input[type="date"] {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 44px;
+        font-size: 16px;
+      }
+    }
+
+    .calendar-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+    }
+
+    .calendar-field input { min-width: 0; }
+    .calendar-button { padding: 3px 5px; flex: none; }
+    .calendar-icon {
+      display: block;
+      position: relative;
+      width: 12px;
+      height: 11px;
+      border: 1px solid currentColor;
+      border-top-width: 2px;
+      border-radius: 2px;
+    }
+
+    .calendar-icon::before,
+    .calendar-icon::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      width: 1px;
+      height: 3px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+
+    .calendar-icon::before { left: 1px; }
+    .calendar-icon::after { right: 1px; }
+    .meetings-table td.meeting-actions { width: 1%; text-align: right; }
+    .meeting-actions button { white-space: nowrap; }
+
+    #calendar {
+      width: min(350px, calc(100% - 24px));
+      padding: 16px;
+      border: 1px solid var(--line-fine);
+      border-radius: 8px;
+      color: var(--text-main);
+    }
+
+    #calendar::backdrop { background: rgb(0 0 0 / 35%); }
+    #calendar h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    .calendar-header { display: flex; align-items: center; gap: 6px; }
+    .calendar-header select { min-width: 0; flex: 1; }
+    .calendar-header input { width: 5em; }
+    .calendar-header select, .calendar-header input { font: inherit; font-size: 16px; }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      margin-block: 12px;
+      text-align: center;
+    }
+
+    .calendar-grid button { min-height: 38px; padding: 4px; }
+    .calendar-grid button[aria-pressed="true"] { background: var(--accent-blue); color: white; }
+
+    @media screen and (max-width: 600px) {
+      .calendar-button, .meeting-actions button { min-height: 44px; }
+      .meetings-table td.meeting-actions { width: auto; }
+      .meetings-table td.meeting-actions::before { display: none; }
+    }
+
+    @media screen {
+      #printReport { display: none; }
+    }
+
+    /* A4-Druck mit Seitenumbrüchen bei längeren Rapporten */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 0;
+        margin: 20mm 20mm 20mm 25mm;
       }
 
       html, body {
-        width: 210mm !important;
+        width: auto !important;
         height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -565,28 +715,74 @@
         line-height: 1.4 !important;
       }
 
-      .toolbar,
+      body > :not(#printReport),
       .no-print {
         display: none !important;
       }
 
-      .sheet {
-        width: 210mm !important;
-        height: 296.5mm !important;
-        min-height: 0 !important;
-        max-height: 296.5mm !important;
-        margin: 0 !important;
-        padding: 20mm 20mm 20mm 25mm !important;
-        border: none !important;
-        box-shadow: none !important;
-        overflow: hidden !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
+      .print-page {
+        display: block;
+        width: 100%;
+        max-width: 155mm;
+        margin-inline: auto;
+      }
+
+      .print-page + .print-page {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .print-page table {
+        box-sizing: border-box;
+      }
+
+      .print-page .grid-table,
+      .print-page .meetings-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 0.75pt solid var(--line-fine);
+        border-right: 1.25pt solid var(--text-muted);
+      }
+
+      .print-page .grid-table td:not(.time-col) {
+        overflow-wrap: anywhere;
+      }
+
+      .print-lesson {
+        display: grid;
+        place-items: center;
+        min-height: 26px;
+        padding: 2px 4px;
+        text-align: center;
+        font-size: 6.5pt;
+        line-height: 1.15;
+      }
+
+      .print-value {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+
+      .print-page .meetings-table .col-date { width: 29%; }
+      .print-page .meetings-table .col-duration { width: 23%; white-space: nowrap; }
+      .print-page .meetings-table { table-layout: fixed; }
+      .print-page .schedule-scroll { overflow: visible; }
+      .print-page .signatures-section .print-value { min-height: 1.4em; }
+
+      .schedule-section,
+      .signatures-section,
+      .meetings-total-wrap,
+      .meetings-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .section-header {
+        break-after: avoid;
+      }
+
+      .meetings-table thead {
+        display: table-header-group;
       }
 
       .report-header {
@@ -758,6 +954,21 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
+
+      .print-page table.grid-table tr > *,
+      .print-page table.meetings-table tr > * {
+        border-width: 0 0.5pt 0.5pt 0 !important;
+      }
+
+      .print-page table.grid-table tr > :last-child,
+      .print-page table.meetings-table tr > :last-child {
+        border-right-width: 0 !important;
+      }
+
+      .print-page table.grid-table tbody tr:last-child > *,
+      .print-page table.meetings-table tbody tr:last-child > * {
+        border-bottom-width: 0 !important;
+      }
     }
   </style>
 </head>
@@ -770,8 +981,10 @@
     </div>
     <div class="toolbar-actions">
       <button type="button" class="btn-secondary" id="resetBtn">Formular leeren</button>
-      <button type="button" class="btn-primary" onclick="window.print()">Als PDF drucken / speichern</button>
+      <button type="button" class="btn-secondary" id="saveDraftBtn">Entwurf lokal speichern</button>
+      <button type="button" class="btn-primary" id="printBtn">Als PDF drucken / speichern</button>
     </div>
+    <span id="draftStatus" role="status" class="toolbar-info" hidden></span>
   </div>
 
   <!-- A4-Blatt -->
@@ -815,10 +1028,11 @@
                 <div class="date-range-row">
                   <div class="date-pickers no-print">
                     <span>Von:</span>
-                    <input type="date" id="dateFrom" aria-label="Datum von" />
+                    <input type="date" id="dateFrom" aria-label="Datum von" hidden />
                     <span>Bis:</span>
-                    <input type="date" id="dateTo" aria-label="Datum bis" />
+                    <input type="date" id="dateTo" aria-label="Datum bis" aria-describedby="dateError" hidden />
                   </div>
+                  <span id="dateError" class="field-error no-print" role="status"></span>
                   <div class="meta-line-wrap">
                     <input
                       type="text"
@@ -836,19 +1050,22 @@
 
       <!-- Stundenplan-Tabelle -->
       <section class="schedule-section">
-        <table class="grid-table" id="scheduleTable">
-          <thead>
-            <tr>
-              <th></th>
-              <th>Montag</th>
-              <th>Dienstag</th>
-              <th>Mittwoch</th>
-              <th>Donnerstag</th>
-              <th>Freitag</th>
-            </tr>
-          </thead>
-          <tbody id="scheduleBody"></tbody>
-        </table>
+        <p class="schedule-scroll-hint no-print">Seitlich wischen, um weitere Wochentage auszufüllen.</p>
+        <div class="schedule-scroll" role="region" aria-label="Stundenplan" tabindex="0">
+          <table class="grid-table" id="scheduleTable">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Montag</th>
+                <th>Dienstag</th>
+                <th>Mittwoch</th>
+                <th>Donnerstag</th>
+                <th>Freitag</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
       </section>
 
       <!-- Totale Lektionen -->
@@ -888,6 +1105,7 @@
                 <th class="col-date">Datum</th>
                 <th>Anlass / Thema</th>
                 <th class="col-duration">Dauer</th>
+                <th class="meeting-actions no-print" scope="col">Aktion</th>
               </tr>
             </thead>
             <tbody id="meetingsBody"></tbody>
@@ -939,6 +1157,23 @@
       </table>
     </section>
   </main>
+
+  <dialog id="calendar" aria-labelledby="calendarTitle">
+    <h2 id="calendarTitle">Datum auswählen</h2>
+    <div class="calendar-header">
+      <button type="button" class="btn-secondary" id="previousMonth" aria-label="Vorheriger Monat">‹</button>
+      <select id="calendarMonth" aria-label="Monat"></select>
+      <input id="calendarYear" type="number" min="1" max="9999" aria-label="Jahr" />
+      <button type="button" class="btn-secondary" id="nextMonth" aria-label="Nächster Monat">›</button>
+    </div>
+    <div class="calendar-grid" id="calendarDays"></div>
+    <form method="dialog">
+      <button type="button" class="btn-secondary" id="clearCalendarDate">Datum löschen</button>
+      <button type="submit" class="btn-secondary">Schliessen</button>
+    </form>
+  </dialog>
+
+  <div id="printReport"></div>
 
   <script>
     const timeSlots = [
@@ -1048,23 +1283,38 @@
       }
     }
 
-    function addMeetingRow() {
+    let nextMeetingId = 0;
+
+    function addMeetingRow(values = []) {
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td class="col-date"><input type="date" aria-label="Sitzungsdatum" /></td>
-        <td><input type="text" placeholder="Anlass oder Thema" aria-label="Anlass oder Thema" /></td>
-        <td class="col-duration"><input type="text" class="duration-input" placeholder="z. B. 45m" aria-label="Dauer" /></td>
+        <td class="col-date" data-label="Datum"><input type="date" aria-label="Sitzungsdatum" /></td>
+        <td data-label="Anlass / Thema"><input type="text" placeholder="Anlass oder Thema" aria-label="Anlass oder Thema" /></td>
+        <td class="col-duration" data-label="Dauer">
+          <input type="text" class="duration-input" placeholder="z. B. 47" aria-label="Dauer in Minuten oder Stunden und Minuten" />
+          <span class="field-error no-print" role="status"></span>
+        </td>
+        <td class="meeting-actions no-print">
+          <button type="button" class="btn-secondary btn-small" aria-label="Sitzungszeile löschen">Löschen</button>
+        </td>
       `;
 
-      tr.querySelectorAll("input").forEach((inp) => {
+      tr.querySelectorAll("input").forEach((inp, index) => {
+        inp.value = values[index] ?? "";
         inp.addEventListener("input", updateMeetingsVisibilityState);
         inp.addEventListener("change", updateMeetingsVisibilityState);
       });
 
       const durationInput = tr.querySelector(".duration-input");
-      durationInput.addEventListener("input", calculateMeetingTotals);
+      const error = tr.querySelector(".field-error");
+      error.id = "duration-error-" + nextMeetingId++;
+      durationInput.setAttribute("aria-describedby", error.id);
+      durationInput.addEventListener("input", () => {
+        if (durationInput.hasAttribute("aria-invalid")) validateDuration(durationInput);
+        calculateMeetingTotals();
+      });
       durationInput.addEventListener("blur", () => {
-        const mins = parseDurationToMinutes(durationInput.value);
+        const mins = validateDuration(durationInput);
         if (mins > 0) {
           durationInput.value = formatMinutes(mins);
         }
@@ -1072,34 +1322,49 @@
         updateMeetingsVisibilityState();
       });
 
+      addCalendarButton(tr.querySelector('input[type="date"]'));
+      tr.querySelector(".meeting-actions button").addEventListener("click", () => {
+        const adjacentRow = tr.nextElementSibling || tr.previousElementSibling;
+        tr.remove();
+        updateMeetingsVisibilityState();
+        calculateMeetingTotals();
+        (adjacentRow?.querySelector(".meeting-actions button") ||
+          document.getElementById("addMeetingRowBtn")).focus();
+      });
+
       meetingsBody.appendChild(tr);
       updateMeetingsVisibilityState();
     }
 
     function parseDurationToMinutes(str) {
-      if (!str) return 0;
       const clean = str.trim().toLowerCase();
       if (!clean) return 0;
 
-      if (clean.includes(":")) {
-        const parts = clean.split(":");
-        const h = parseInt(parts[0], 10) || 0;
-        const m = parseInt(parts[1], 10) || 0;
-        return h * 60 + m;
+      const clock = clean.match(/^(\d+):([0-5]?\d)$/);
+      const minutes = clean.match(/^(\d+)\s*m?$/);
+      const hours = clean.match(/^(\d+(?:[.,]\d+)?)\s*h(?:\s*(\d+)\s*m)?$/);
+      let total;
+      if (clock) {
+        total = Number(clock[1]) * 60 + Number(clock[2]);
+      } else if (minutes) {
+        total = Number(minutes[1]);
+      } else if (hours) {
+        total = Math.round(Number(hours[1].replace(",", ".")) * 60) + Number(hours[2] ?? 0);
       }
+      return Number.isSafeInteger(total) ? total : null;
+    }
 
-      let total = 0;
-      const hourMatch = clean.match(/(\d+(?:[.,]\d+)?)\s*h/);
-      const minMatch = clean.match(/(\d+)\s*m/);
-
-      if (hourMatch || minMatch) {
-        if (hourMatch) total += Math.round(parseFloat(hourMatch[1].replace(",", ".")) * 60);
-        if (minMatch) total += parseInt(minMatch[1], 10);
-        return total;
+    function validateDuration(input) {
+      const minutes = parseDurationToMinutes(input.value);
+      const error = document.getElementById(input.getAttribute("aria-describedby"));
+      if (minutes === null) {
+        input.setAttribute("aria-invalid", "true");
+        error.textContent = "Bitte eine Dauer wie 47, 47m oder 1:07 eingeben.";
+      } else {
+        input.removeAttribute("aria-invalid");
+        error.textContent = "";
       }
-
-      const numeric = parseInt(clean, 10);
-      return isNaN(numeric) ? 0 : numeric;
+      return minutes;
     }
 
     function formatMinutes(totalMins) {
@@ -1114,7 +1379,7 @@
     function calculateMeetingTotals() {
       let sumMinutes = 0;
       document.querySelectorAll(".duration-input").forEach((inp) => {
-        sumMinutes += parseDurationToMinutes(inp.value);
+        sumMinutes += parseDurationToMinutes(inp.value) ?? 0;
       });
       document.getElementById("totalMeetings").textContent = formatMinutes(sumMinutes);
     }
@@ -1123,35 +1388,143 @@
     const dateToInput = document.getElementById("dateTo");
     const dateRangeText = document.getElementById("dateRangeText");
 
+    const dateError = document.getElementById("dateError");
+    let automaticDate = "";
+
+    function validateDateRange() {
+      const invalid = dateFromInput.value && dateToInput.value &&
+        dateFromInput.valueAsNumber > dateToInput.valueAsNumber;
+      dateError.textContent = invalid ? "Das Bis-Datum liegt vor dem Von-Datum." : "";
+      if (invalid) dateToCalendarButton.setAttribute("aria-invalid", "true");
+      else dateToCalendarButton.removeAttribute("aria-invalid");
+      return !invalid;
+    }
+
+    function formatDate(iso, includeYear = true) {
+      const [year, month, day] = iso.split("-");
+      return day + "." + month + "." + (includeYear ? year : "");
+    }
+
     function updateDateRangeText() {
-      const fromVal = dateFromInput.value;
-      const toVal = dateToInput.value;
-      if (!fromVal && !toVal) return;
+      const from = dateFromInput.value;
+      const to = dateToInput.value;
+      const isManual = dateRangeText.value !== "" && dateRangeText.value !== automaticDate;
+      let formatted = "";
 
-      const formatShort = (iso) => {
-        const [, m, d] = iso.split("-");
-        return `${d}.${m}.`;
-      };
-      const formatFull = (iso) => {
-        const [y, m, d] = iso.split("-");
-        return `${d}.${m}.${y}`;
-      };
-
-      if (fromVal && toVal) {
-        if (fromVal === toVal) {
-          dateRangeText.value = formatFull(fromVal);
-        } else {
-          dateRangeText.value = `${formatShort(fromVal)} – ${formatFull(toVal)}`;
+      if (validateDateRange()) {
+        if (from && to && from !== to) {
+          const differentYears = from.split("-")[0] !== to.split("-")[0];
+          formatted = formatDate(from, differentYears) + " – " + formatDate(to);
+        } else if (from || to) {
+          formatted = formatDate(from || to);
         }
-      } else if (fromVal) {
-        dateRangeText.value = formatFull(fromVal);
-      } else if (toVal) {
-        dateRangeText.value = formatFull(toVal);
       }
+
+      if (!isManual) dateRangeText.value = formatted;
+      automaticDate = formatted;
     }
 
     dateFromInput.addEventListener("change", updateDateRangeText);
     dateToInput.addEventListener("change", updateDateRangeText);
+
+    const calendar = document.getElementById("calendar");
+    const calendarMonth = document.getElementById("calendarMonth");
+    const calendarYear = document.getElementById("calendarYear");
+    const calendarDays = document.getElementById("calendarDays");
+    const monthName = new Intl.DateTimeFormat("de-CH", { month: "long" });
+    let calendarTarget;
+
+    function selectCalendarDate(value) {
+      calendarTarget.value = value;
+      calendarTarget.dispatchEvent(new Event("input", { bubbles: true }));
+      calendarTarget.dispatchEvent(new Event("change", { bubbles: true }));
+      calendar.close();
+    }
+
+    const clearCalendarDate = document.getElementById("clearCalendarDate");
+    clearCalendarDate.addEventListener("click", () => selectCalendarDate(""));
+
+    for (let month = 0; month < 12; month++) {
+      calendarMonth.add(new Option(monthName.format(new Date(2020, month, 1)), month));
+    }
+
+    function calendarDate(year, month, day) {
+      const date = new Date(2000, 0, 1, 12);
+      date.setFullYear(year, month, day);
+      return date;
+    }
+
+    function renderCalendar() {
+      const month = Number(calendarMonth.value);
+      const year = calendarYear.valueAsNumber;
+      calendarDays.replaceChildren();
+      if (!Number.isInteger(year) || year < 1 || year > 9999) return;
+
+      for (const weekday of ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]) {
+        const heading = document.createElement("span");
+        heading.textContent = weekday;
+        calendarDays.append(heading);
+      }
+      const firstWeekday = (calendarDate(year, month, 1).getDay() + 6) % 7;
+      const lastDay = calendarDate(year, month + 1, 0).getDate();
+      for (let day = 1; day <= lastDay; day++) {
+        const button = document.createElement("button");
+        const iso = [String(year).padStart(4, "0"), String(month + 1).padStart(2, "0"),
+          String(day).padStart(2, "0")].join("-");
+        button.type = "button";
+        button.className = "btn-secondary";
+        button.textContent = day;
+        button.setAttribute("aria-label", formatDate(iso));
+        button.setAttribute("aria-pressed", String(calendarTarget.value === iso));
+        if (day === 1) button.style.gridColumnStart = firstWeekday + 1;
+        button.addEventListener("click", () => selectCalendarDate(iso));
+        calendarDays.append(button);
+      }
+    }
+
+    function moveCalendarMonth(step) {
+      const date = calendarDate(calendarYear.valueAsNumber, Number(calendarMonth.value) + step, 1);
+      const year = date.getFullYear();
+      if (!Number.isInteger(year) || year < 1 || year > 9999) return;
+      calendarYear.value = year;
+      calendarMonth.value = date.getMonth();
+      renderCalendar();
+    }
+
+    calendarMonth.addEventListener("change", renderCalendar);
+    calendarYear.addEventListener("input", renderCalendar);
+    document.getElementById("previousMonth").addEventListener("click", () => moveCalendarMonth(-1));
+    document.getElementById("nextMonth").addEventListener("click", () => moveCalendarMonth(1));
+
+    function addCalendarButton(input) {
+      const field = document.createElement("span");
+      field.className = "calendar-field";
+      input.before(field);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn-secondary calendar-button no-print";
+      const icon = document.createElement("span");
+      icon.className = "calendar-icon";
+      icon.setAttribute("aria-hidden", "true");
+      button.append(icon);
+      button.setAttribute("aria-label", input.getAttribute("aria-label") + " im Kalender auswählen");
+      button.setAttribute("aria-haspopup", "dialog");
+      const description = input.getAttribute("aria-describedby");
+      if (description) button.setAttribute("aria-describedby", description);
+      button.addEventListener("click", () => {
+        calendarTarget = input;
+        clearCalendarDate.disabled = !input.value;
+        const today = new Date();
+        const [year, month] = input.value.split("-").map(Number);
+        calendarYear.value = year || today.getFullYear();
+        calendarMonth.value = month ? month - 1 : today.getMonth();
+        renderCalendar();
+        calendar.showModal();
+        (calendarDays.querySelector('[aria-pressed="true"]') || calendarMonth).focus();
+      });
+      field.append(input, button);
+      return button;
+    }
 
     function setTodayDate() {
       const today = new Date();
@@ -1164,13 +1537,153 @@
       document.getElementById("signDate").value = formatted;
     }
 
+    const draftKey = "schattdorf-lektionenrapport-v1:" + location.pathname;
+    const draftStatus = document.getElementById("draftStatus");
+    const draftFields = ["teacherName", "substituteFor", "dateFrom", "dateTo", "dateRangeText", "signDate"]
+      .map((id) => document.getElementById(id));
+
+    function showDraftStatus(message) {
+      draftStatus.hidden = false;
+      draftStatus.textContent = message;
+    }
+
+    function saveDraft() {
+      const draft = {
+        fields: draftFields.map((field) => field.value),
+        automaticDate,
+        lessons: Array.from(scheduleBody.querySelectorAll("select"), (select) => select.value),
+        meetings: Array.from(meetingsBody.rows, (row) =>
+          Array.from(row.querySelectorAll("input"), (input) => input.value))
+      };
+      try {
+        localStorage.setItem(draftKey, JSON.stringify(draft));
+        showDraftStatus("Entwurf in diesem Browser gespeichert. Er wird beim nächsten Öffnen geladen.");
+      } catch {
+        showDraftStatus("Dieser Browser konnte den Entwurf nicht speichern.");
+      }
+    }
+
+    function restoreDraft() {
+      let draft;
+      try {
+        draft = JSON.parse(localStorage.getItem(draftKey));
+      } catch {
+        return;
+      }
+      if (!draft) return;
+
+      draftFields.forEach((field, index) => { field.value = draft.fields[index] ?? ""; });
+      automaticDate = draft.automaticDate;
+      validateDateRange();
+      scheduleBody.querySelectorAll("select").forEach((select, index) => {
+        select.value = draft.lessons[index] ?? "";
+        updateCellAppearance(select.parentElement, select.value);
+      });
+      calculateLessonTotals();
+      meetingsBody.replaceChildren();
+      draft.meetings.forEach((values) => addMeetingRow(values));
+      if (!meetingsBody.rows.length) addMeetingRow();
+      calculateMeetingTotals();
+      if (!meetingsSection.classList.contains("no-meetings-data")) toggleMeetingsBtn.click();
+      meetingsBody.querySelectorAll(".duration-input").forEach(validateDuration);
+      showDraftStatus("Lokaler Entwurf geladen.");
+    }
+
+    const printReport = document.getElementById("printReport");
+
+    function printCopy(element) {
+      const copy = element.cloneNode(true);
+      const fields = element.querySelectorAll("input, select");
+      copy.querySelectorAll("input, select").forEach((field, index) => {
+        const original = fields[index];
+        const label = document.createElement("span");
+        label.className = original.matches("select") ? "print-lesson" : "print-value";
+        if (original.matches("select")) {
+          label.textContent = original.selectedOptions[0]?.textContent ?? "";
+        } else if (original.type === "date" && original.value) {
+          label.textContent = formatDate(original.value);
+        } else {
+          label.textContent = original.value;
+        }
+        field.replaceWith(label);
+      });
+      copy.querySelectorAll(".no-print").forEach((node) => node.remove());
+      copy.removeAttribute("id");
+      copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+      return copy;
+    }
+
+    function preparePrintReport() {
+      printReport.replaceChildren();
+      const firstPage = document.createElement("div");
+      firstPage.className = "print-page";
+      for (const selector of [".report-header", ".meta-section", ".schedule-section", ".totals-section"]) {
+        firstPage.append(printCopy(document.querySelector(".sheet " + selector)));
+      }
+      printReport.append(firstPage);
+      let page = firstPage;
+      const rows = Array.from(meetingsBody.rows).filter((row) =>
+        Array.from(row.querySelectorAll("input")).some((input) => input.value.trim()));
+      const meetingTable = document.getElementById("meetingsTable");
+
+      // Reserve space on the final page for the total and the signature block.
+      for (let offset = 0; offset < rows.length;) {
+        const limit = offset === 0 ? 2 : 18;
+        if (offset > 0) {
+          page = document.createElement("div");
+          page.className = "print-page";
+          printReport.append(page);
+        }
+        const section = document.createElement("section");
+        section.className = "meetings-section";
+        const table = document.createElement("table");
+        table.className = "meetings-table";
+        table.append(printCopy(meetingTable.tHead));
+        const body = table.createTBody();
+        for (const row of rows.slice(offset, offset + limit)) body.append(printCopy(row));
+        section.append(printCopy(meetingsSection.querySelector(".section-header")), table);
+        page.append(section);
+        offset += limit;
+        if (offset >= rows.length) {
+          section.append(printCopy(meetingsSection.querySelector(".meetings-total-wrap")));
+        }
+      }
+      page.append(printCopy(document.querySelector(".sheet .signatures-section")));
+    }
+
+    window.addEventListener("beforeprint", preparePrintReport);
+
+    document.getElementById("saveDraftBtn").addEventListener("click", saveDraft);
+    document.getElementById("printBtn").addEventListener("click", () => {
+      if (!validateDateRange()) {
+        dateToCalendarButton.focus();
+        return;
+      }
+      const invalid = Array.from(meetingsBody.querySelectorAll(".duration-input"))
+        .filter((input) => validateDuration(input) === null);
+      if (invalid.length) {
+        if (meetingsSection.classList.contains("collapsed")) toggleMeetingsBtn.click();
+        invalid[0].focus();
+        return;
+      }
+      preparePrintReport();
+      window.print();
+    });
+
     document.getElementById("resetBtn").addEventListener("click", () => {
-      if (!confirm("Möchtest du wirklich alle Eingaben zurücksetzen?")) return;
+      if (!confirm("Möchtest du alle Eingaben und den lokal gespeicherten Entwurf löschen?")) return;
+      try {
+        localStorage.removeItem(draftKey);
+        draftStatus.hidden = true;
+      } catch {
+        showDraftStatus("Der lokale Entwurf konnte nicht gelöscht werden.");
+      }
       document.getElementById("teacherName").value = "";
       document.getElementById("substituteFor").value = "";
       dateRangeText.value = "";
       dateFromInput.value = "";
       dateToInput.value = "";
+      updateDateRangeText();
 
       buildSchedule();
       calculateLessonTotals();
@@ -1183,11 +1696,14 @@
       setTodayDate();
     });
 
-    document.getElementById("addMeetingRowBtn").addEventListener("click", addMeetingRow);
+    document.getElementById("addMeetingRowBtn").addEventListener("click", () => addMeetingRow());
 
+    addCalendarButton(dateFromInput);
+    const dateToCalendarButton = addCalendarButton(dateToInput);
     buildSchedule();
     addMeetingRow();
     setTodayDate();
+    restoreDraft();
   </script>
 </body>
 </html>
