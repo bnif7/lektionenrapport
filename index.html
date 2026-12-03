@@ -1520,7 +1520,8 @@
         calendarMonth.value = month ? month - 1 : today.getMonth();
         renderCalendar();
         calendar.showModal();
-        (calendarDays.querySelector('[aria-pressed="true"]') || calendarMonth).focus();
+        (calendarDays.querySelector('[aria-pressed="true"]') ||
+          document.getElementById("previousMonth")).focus();
       });
       field.append(input, button);
       return button;
