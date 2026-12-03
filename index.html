@@ -1434,6 +1434,23 @@
     const monthName = new Intl.DateTimeFormat("de-CH", { month: "long" });
     let calendarTarget;
 
+    function isOutsideCalendar(event) {
+      if (event.target !== calendar) return false;
+      const { left, right, top, bottom } = calendar.getBoundingClientRect();
+      return event.clientX < left || event.clientX > right ||
+        event.clientY < top || event.clientY > bottom;
+    }
+
+    let pressedOutsideCalendar = false;
+    calendar.addEventListener("pointerdown", (event) => {
+      pressedOutsideCalendar = isOutsideCalendar(event);
+    });
+    calendar.addEventListener("click", (event) => {
+      const dismiss = pressedOutsideCalendar && isOutsideCalendar(event);
+      pressedOutsideCalendar = false;
+      if (dismiss) calendar.close();
+    });
+
     function selectCalendarDate(value) {
       calendarTarget.value = value;
       calendarTarget.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1705,6 +1722,30 @@
     addMeetingRow();
     setTodayDate();
     restoreDraft();
+
+    const isIPad = /iPad/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIPad) {
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab" || event.defaultPrevented ||
+            event.altKey || event.ctrlKey || event.metaKey) return;
+
+        const container = calendar.open ? calendar : document;
+        const controls = Array.from(container.querySelectorAll(
+          'input, select, button, [tabindex="0"]'
+        )).filter((control) => control.tabIndex >= 0 &&
+          !control.matches(":disabled") && control.getClientRects().length > 0 &&
+          getComputedStyle(control).visibility === "visible");
+
+        const currentIndex = controls.indexOf(document.activeElement);
+        if (currentIndex === -1) return;
+        const nextControl = controls[currentIndex + (event.shiftKey ? -1 : 1)];
+        if (!nextControl) return;
+
+        event.preventDefault();
+        nextControl.focus();
+      });
+    }
   </script>
 </body>
 </html>
