@@ -2910,7 +2910,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm("Eingaben und Entwurf löschen? Die separat gespeicherte Unterschrift bleibt erhalten."))resetReport(false);});
     document.getElementById("wipeAllBtn").addEventListener("click",()=>{if(confirm("Alle lokalen Daten dieser App einschliesslich gespeicherter Unterschrift löschen? Bereits exportierte Dateien bleiben bestehen."))resetReport(true);});
     rememberDraft.addEventListener("change",()=>{if(rememberDraft.checked){saveDraft();}else{try{localStorage.removeItem(draftKey);showDraftStatus(sessionStatus);}catch{showDraftStatus("Lokaler Entwurf konnte nicht gelöscht werden.");}}});
-    document.getElementById("privacyInfoBtn").addEventListener("click",event=>{event.preventDefault();alert("Die Daten werden lokal verarbeitet. Entwürfe und Unterschriften werden nur mit aktivierter Speicheroption wiederverwendet; vorhandene ältere Entwürfe werden weiterhin geladen. Lokaler Browserspeicher ist nicht durch ein eigenes App-Passwort verschlüsselt. JSON-Sicherungen können passwortverschlüsselt werden; PDF-Dateien sind unverschlüsselt. Nur auf geschützten Schulgeräten und an freigegebenen Speicherorten verwenden. Exporte und Originaldateien separat löschen. Der Hosting-Anbieter kann technische Zugriffsdaten erfassen.");});
+    document.getElementById("privacyInfoBtn").addEventListener("click",event=>{event.preventDefault();alert("Datenschutz
+
+Alle eingegebenen Daten werden direkt auf deinem Gerät verarbeitet und nicht an einen Server übermittelt.
+
+Entwürfe und Unterschriften werden nur gespeichert, wenn du die Speicherfunktion aktivierst. Bereits früher gespeicherte Entwürfe bleiben verfügbar.
+
+Die im Browser gespeicherten Daten sind nicht durch ein zusätzliches Passwort geschützt. Sicherungsdateien (JSON) können mit einem Passwort geschützt werden. PDF-Dateien sind nicht passwortgeschützt.
+
+Verwende die App nur auf geschützten Schulgeräten und speichere Dateien an dafür vorgesehenen Speicherorten. Nicht mehr benötigte Dateien musst du separat löschen.
+
+Der Anbieter, auf dessen Server die App bereitgestellt wird, kann technische Zugriffsdaten wie die IP-Adresse erfassen.");});
 
     document.getElementById("addMeetingRowBottomBtn").addEventListener("click", (event) => {
       addMeetingRow();
